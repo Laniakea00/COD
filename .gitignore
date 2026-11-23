@@ -1,0 +1,28 @@
+# IDE / caches
+.idea/
+__pycache__/
+*.pyc
+node_modules/
+
+# Built pages (large, rebuilt by build_page.py / build_html.py)
+/BIM ЦОД Экибастуз 4D.html
+/COD changes.html
+prototype/viewer/COD_changes.html
+
+# Raw survey data (passed separately, see README.md)
+/QTwin_4D_съёмки/
+prototype/source/
+prototype/COD_*_2026/
+*.zip
+
+# Intermediate pipeline output (regenerated); keep small results
+prototype/work/*
+!prototype/work/georef.json
+!prototype/work/progress/
+!prototype/work/scan4d/
+!prototype/work/fourd/
+prototype/work/fourd/crops_*/
+prototype/work/scan4d/*.png
+
+# Secrets
+.env

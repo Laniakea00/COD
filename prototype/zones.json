@@ -1,0 +1,94 @@
+{
+ "comment": "Zones of interest in survey coordinates (metres, Z-up as exported from Agisoft), registered from the platform screenshot with the red rectangles. A triangle counts only if all three corners are inside a zone. Widened by 2 m (2026-11-17) so building edges, walls and end columns stay inside.",
+ "buffer_m": 0,
+ "zones": [
+  {
+   "id": "north",
+   "name": "Корпус Север",
+   "polygon": [
+    [
+     -308.7,
+     185.7
+    ],
+    [
+     -95.5,
+     206.2
+    ],
+    [
+     -92.1,
+     171.0
+    ],
+    [
+     -305.3,
+     150.4
+    ]
+   ]
+  },
+  {
+   "id": "center",
+   "name": "Корпус Центр",
+   "polygon": [
+    [
+     -262.9,
+     128.5
+    ],
+    [
+     -76.0,
+     146.5
+    ],
+    [
+     -70.5,
+     90.4
+    ],
+    [
+     -257.4,
+     72.3
+    ]
+   ]
+  },
+  {
+   "id": "south",
+   "name": "Корпус Юг",
+   "polygon": [
+    [
+     -297.7,
+     40.0
+    ],
+    [
+     -79.5,
+     61.0
+    ],
+    [
+     -76.1,
+     25.8
+    ],
+    [
+     -294.2,
+     4.8
+    ]
+   ]
+  },
+  {
+   "id": "admin",
+   "name": "АБК",
+   "polygon": [
+    [
+     -359.7,
+     127.1
+    ],
+    [
+     -310.8,
+     131.8
+    ],
+    [
+     -304.0,
+     61.0
+    ],
+    [
+     -352.9,
+     56.3
+    ]
+   ]
+  }
+ ]
+}

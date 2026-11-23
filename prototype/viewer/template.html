@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QazTWIN · Что изменилось</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens taken from the QazTWIN platform (tt-gray-dark scale, radii, Inter). */
+  :root {
+    --bg: #000;
+    --g50: #19191a; --g100: #202022; --g200: #2d2d2f; --g300: #464649; --g400: #636369; --g500: #7c7c83; --g600: #a3a3a8; --g700: #c0c0c3; --g900: #f5f5f5;
+    --a50: #e8e8fd0d; --a100: #e7e7f312; --a200: #eeeef61c; --a300: #efeff538;
+    --panel: rgba(25, 25, 26, .86);
+    --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+    --brand: #d51e1f;
+    --old: #ff9d2e; --new: #3b8bff;
+    --added: #2ee37f; --removed: #ff4d5e; --modified: #ffb020; --equipment: #8fa6c4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--g900);
+    font: 13px/1.45 "Inter var", Inter, Roboto, Helvetica, Arial, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  #c { position: fixed; inset: 48px 0 0 0; width: 100%; height: calc(100% - 48px); display: block; }
+  .card { position: fixed; background: var(--panel); border: 1px solid var(--a200); border-radius: var(--r-lg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .card-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .muted { color: var(--g600); } .muted2 { color: var(--g500); }
+  .eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--g500); }
+
+  /* Header bar */
+  #hdr { position: fixed; top: 0; left: 0; right: 0; height: 48px; display: flex; align-items: center; gap: 14px;
+    padding: 0 16px; background: #000; border-bottom: 1px solid var(--a100); z-index: 8; }
+  #hdr .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+  #hdr .logo svg { width: 30px; height: 27px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--a200); background: var(--g50); white-space: nowrap; }
+  .pill.warn { border-color: rgba(255,157,46,.45); background: rgba(255,157,46,.08); color: #ffcf8f; }
+  .pill .d { width: 7px; height: 7px; border-radius: 50%; background: var(--old); }
+  #hdr .grow { flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--r-sm);
+    background: var(--a100); border: 1px solid transparent; color: var(--g900); cursor: pointer; font-weight: 500; white-space: nowrap; }
+  .btn:hover { background: var(--a200); }
+  .btn.on { background: rgba(59,139,255,.16); border-color: rgba(59,139,255,.55); }
+
+  /* Left: list of changes */
+  #side { top: 64px; left: 16px; bottom: 80px; width: 340px; display: flex; flex-direction: column; overflow: hidden; z-index: 6; }
+  #side header { padding: 14px 16px 12px; border-bottom: 1px solid var(--a100); }
+  #pairTitle { font-size: 15px; font-weight: 600; margin: 4px 0 2px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .stat { background: var(--a50); border: 1px solid var(--a100); border-radius: var(--r-md); padding: 8px 10px; }
+  .stat b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+  .stat span { color: var(--g500); font-size: 11px; }
+  .chips { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--a200); background: transparent; border-radius: 999px; padding: 3px 10px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip.off { opacity: .4; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  select { background: var(--g100); color: var(--g900); border: 1px solid var(--a200); border-radius: var(--r-sm); height: 30px; padding: 0 8px; font: inherit; }
+  input[type=range] { accent-color: var(--new); }
+  #list { overflow: auto; flex: 1; padding: 6px; }
+  #list::-webkit-scrollbar { width: 8px; } #list::-webkit-scrollbar-thumb { background: var(--a200); border-radius: 4px; }
+  .item { padding: 9px 10px; border-radius: var(--r-md); cursor: pointer; display: grid; grid-template-columns: 4px 1fr auto; gap: 2px 10px; align-items: center; }
+  .item:hover { background: var(--a50); }
+  .item.sel { background: rgba(59,139,255,.12); box-shadow: 0 0 0 1px rgba(59,139,255,.45) inset; }
+  .item .bar { grid-row: span 2; width: 4px; height: 100%; border-radius: 2px; }
+  .item .t { font-weight: 600; }
+  .item .m { color: var(--g500); font-size: 12px; grid-column: 2 / 4; }
+  .item .a { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--g700); }
+
+  /* Right: display parameters + toolbar */
+  /* Right column: settings, selected change and 4D check stack instead of overlapping */
+  #rcol { position: fixed; top: 64px; right: 64px; bottom: 80px; width: 360px; display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto; pointer-events: none; z-index: 6; scrollbar-width: none; }
+  #rcol::-webkit-scrollbar { display: none; }
+  #rcol > .card { position: static; pointer-events: auto; flex: none; }
+  #params { padding: 14px 16px; }
+  .tg { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; cursor: pointer; }
+  .switch { position: relative; width: 32px; height: 18px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--g300); transition: background .15s; }
+  .switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch input:checked + span { background: var(--new); }
+  .switch input:checked + span::after { transform: translateX(14px); }
+  #tools { top: 64px; right: 16px; width: 38px; padding: 4px; display: flex; flex-direction: column; gap: 2px; z-index: 6; }
+  .tool { width: 28px; height: 28px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--g700); cursor: pointer; display: grid; place-items: center; }
+  .tool:hover { background: var(--a200); color: #fff; }
+
+  /* Selected change */
+  #detail { padding: 14px 16px; display: none; }
+  #detail .kv { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; color: var(--g600); margin-top: 8px; }
+  #detail .kv b { color: var(--g900); font-weight: 500; text-align: right; }
+
+  /* Bottom comparison bar (platform pattern) */
+  #cmpbar { left: 50%; bottom: 16px; transform: translateX(-50%); padding: 6px; display: flex; align-items: center; gap: 6px; z-index: 7; max-width: calc(100vw - 32px); }
+  .cmp-title { display: inline-flex; align-items: center; gap: 8px; color: var(--g700); padding: 0 8px 0 10px; font-weight: 500; }
+  .datebtn { display: inline-flex; align-items: center; gap: 8px; background: var(--g100); border: 1px solid var(--a200);
+    border-radius: var(--r-md); height: 36px; padding: 0 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .datebtn:hover { border-color: var(--a300); }
+  #oldBtn.open { border-color: var(--old); box-shadow: 0 0 0 1px var(--old) inset; }
+  #newBtn.open { border-color: var(--new); box-shadow: 0 0 0 1px var(--new) inset; }
+  .datebtn .tag { color: var(--g500); font-weight: 400; }
+  .datebtn .tag:empty { display: none; }
+  .datebtn .caret { color: var(--g500); font-size: 10px; transition: transform .15s; }
+  .datebtn.open .caret { transform: rotate(180deg); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .dot.old { background: var(--old); } .dot.new { background: var(--new); }
+  .arrow { color: var(--g500); padding: 0 2px; }
+  .sep { width: 1px; height: 24px; background: var(--a200); margin: 0 4px; }
+  .seg { display: inline-flex; background: var(--g100); border: 1px solid var(--a200); border-radius: var(--r-md); padding: 3px; gap: 2px; }
+  .seg button { background: transparent; border: 0; border-radius: var(--r-sm); height: 28px; padding: 0 12px; cursor: pointer; color: var(--g600); font-weight: 500; white-space: nowrap; }
+  .seg button:hover { color: var(--g900); }
+  .seg button.on { background: var(--g300); color: #fff; }
+  .seg button[data-v=old].on { background: rgba(255,157,46,.18); color: #ffcf8f; }
+  .seg button[data-v=new].on { background: rgba(59,139,255,.2); color: #cfe1ff; }
+
+  /* Calendar */
+  #calendar { display: none; width: 300px; padding: 12px 14px 14px; z-index: 9; }
+  .cal-head { display: grid; grid-template-columns: 28px 1fr 28px; align-items: center; text-align: center; margin-bottom: 10px; }
+  .cal-month { font-weight: 600; }
+  .cal-side { color: var(--g500); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
+  .cal-nav { background: transparent; border: 0; font-size: 20px; cursor: pointer; border-radius: var(--r-sm); height: 28px; }
+  .cal-nav:disabled { opacity: .25; cursor: default; }
+  .cal-nav:not(:disabled):hover { background: var(--a200); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-grid .wd { color: var(--g500); font-size: 11px; padding-bottom: 4px; }
+  .cal-grid .day { position: relative; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--g400); }
+  .cal-grid button.day { background: var(--g200); color: var(--g900); font-weight: 600; border: 0; cursor: pointer; }
+  .cal-grid button.day:hover { background: var(--g300); }
+  .cal-grid button.day i { position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--old); }
+  .cal-grid button.day.sel-new i { background: var(--new); }
+  .cal-grid button.day.sel-old { box-shadow: 0 0 0 1px var(--old) inset; }
+  .cal-grid button.day.sel-new { box-shadow: 0 0 0 1px var(--new) inset; }
+
+  /* Split view divider */
+  #divider { position: fixed; top: 48px; bottom: 0; width: 0; display: none; z-index: 4; }
+  #divider .line { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 12px rgba(0,0,0,.6); }
+  #divider .handle { position: absolute; top: 50%; left: -18px; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%;
+    background: #fff; color: #111; display: grid; place-items: center; cursor: ew-resize; box-shadow: 0 2px 10px rgba(0,0,0,.5); font-weight: 700; }
+  #divider .lbl { position: absolute; top: 14px; padding: 4px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; font-size: 12px; }
+  #divider .lbl.l { right: 12px; background: rgba(255,157,46,.9); color: #1b1206; }
+  #divider .lbl.r { left: 12px; background: rgba(59,139,255,.92); color: #fff; }
+  #viewBadge { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-weight: 600;
+    display: none; z-index: 4; pointer-events: none; }
+
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.88); z-index: 20; }
+  #loading .box { width: min(360px, 90vw); }
+  #loading .track { height: 4px; background: var(--g200); border-radius: 2px; overflow: hidden; margin-top: 10px; }
+  #loading .fill { height: 100%; width: 0; background: var(--new); transition: width .2s; }
+  #help, #report { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.6); z-index: 30; }
+  #help .card, #report .card { position: relative; width: min(660px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 22px 26px; }
+  #help h2, #report h2 { margin: 0 0 8px; font-size: 18px; }
+  #help h3, #report h3 { margin: 18px 0 6px; font-size: 14px; }
+  #help p, #help li, #report p { color: var(--g700); }
+  #help ol, #help ul { padding-left: 20px; margin: 6px 0; }
+  #help .x, #report .x { position: absolute; top: 14px; right: 14px; }
+
+  /* Descriptions from the 4D model and geometry (tools/describe_changes.py, no AI) */
+  :root { --ai: #76b900; }
+  .ai { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-md); background: rgba(118,185,0,.07); border: 1px solid rgba(118,185,0,.35); }
+  .ai .src { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #a6d94f; }
+  .ai .h { font-weight: 600; font-size: 14px; margin-top: 4px; letter-spacing: -.01em; }
+  .ai p { margin: 4px 0 0; color: var(--g700); }
+  .ai .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .ai .lnk { background: none; border: 0; padding: 0; margin-top: 8px; color: #a6d94f; cursor: pointer; font-weight: 600; }
+  .tagc { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--a100); color: var(--g700); white-space: nowrap; }
+  .tagc.noise { background: rgba(255,77,94,.12); color: #ff9aa5; }
+  .tagc.ok { background: rgba(118,185,0,.14); color: #b6e36a; }
+  .tagc.warn { background: rgba(255,176,32,.14); color: #ffd58a; }
+  .vd.ok { color: #b6e36a; } .vd.warn { color: #ffd58a; } .vd.noise { color: #ff9aa5; }
+  #detail img.snap { width: 100%; border-radius: var(--r-sm); margin-top: 8px; cursor: zoom-in; display: block; }
+  .item .t small { color: var(--g500); font-weight: 400; margin-left: 4px; }
+  .item.noise .t { color: var(--g500); text-decoration: line-through; }
+  #report .zone { margin-top: 12px; }
+  #report .zone b { display: block; }
+  #report table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  #report td { padding: 6px 4px; border-bottom: 1px solid var(--a100); color: var(--g700); }
+  #report td:not(:first-child) { text-align: right; white-space: nowrap; }
+  #report .watch { margin-top: 14px; padding: 10px 12px; border-radius: var(--r-md); background: rgba(255,176,32,.08); border: 1px solid rgba(255,176,32,.35); color: #ffd58a; }
+  /* Scan vs 4D model (NVIDIA Warp) */
+  #fourd { padding: 12px 14px; display: none; }
+  #fourd .src { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #a6d94f; }
+  #fourd .bld { margin-top: 8px; padding: 8px 10px; border-radius: var(--r-md); background: var(--a50); border: 1px solid var(--a100); cursor: pointer; }
+  #fourd .bld:hover { border-color: var(--a300); }
+  #fourd .bld b { display: block; font-weight: 600; }
+  #fourd .bld span { color: var(--g600); font-size: 12px; }
+  #fourd .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 11px; color: var(--g600); }
+  #fourd .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+  #fourd .news { margin-top: 8px; font-size: 12px; color: var(--g700); }
+  #lightbox { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.85); z-index: 40; cursor: zoom-out; padding: 16px; }
+  #lightbox img { max-width: 100%; max-height: 100%; border-radius: var(--r-md); }
+
+  @media (max-width: 900px) {
+    #params { display: none; }
+    .cmp-title span { display: none; }
+  }
+  @media (max-width: 760px) {
+    #side { width: auto; right: 16px; top: auto; height: 38%; bottom: 128px; }
+    #rcol { left: 16px; right: 16px; width: auto; top: auto; bottom: calc(38% + 138px); max-height: 32%; }
+    #cmpbar { flex-wrap: wrap; justify-content: center; }
+    #hdr .pill:not(.warn) { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hdr">
+  <div class="logo"><!--LOGO--><span>QazTWIN</span></div>
+  <span class="pill warn"><span class="d"></span>Прототип · что изменилось</span>
+  <span class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Центр обработки данных</span>
+  <span class="grow"></span>
+  <button class="btn" id="helpBtn">Как это работает</button>
+</div>
+
+<aside id="side" class="card">
+  <header>
+    <div class="eyebrow">Изменения в зонах</div>
+    <div id="pairTitle"></div>
+    <div class="muted2" id="pairSub"></div>
+    <div class="stats" id="stats"></div>
+    <div id="aiSummary"></div>
+    <div class="chips" id="kinds"></div>
+    <div class="row">
+      <select id="zoneSel"><option value="">Все зоны</option></select>
+      <span class="muted2" style="margin-left:auto">мин.</span>
+      <input type="range" id="minArea" min="0" max="100" step="1" value="20" style="width:90px">
+      <span class="muted" id="minAreaV" style="width:46px;white-space:nowrap">20 м²</span>
+    </div>
+  </header>
+  <div id="list"></div>
+</aside>
+
+<div id="rcol">
+<div id="params" class="card">
+  <div class="card-title">Параметры отображения</div>
+  <label class="tg"><span>Подсветка изменений</span><span class="switch"><input type="checkbox" id="modeChk" checked><span></span></span></label>
+  <label class="tg" title="Изменение показано сглаженным объёмом; выключите, чтобы увидеть исходные треугольники скана"><span>Чистые контуры изменений</span><span class="switch"><input type="checkbox" id="cleanChk" checked><span></span></span></label>
+  <label class="tg"><span>Приглушить остальное</span><span class="switch"><input type="checkbox" id="dimChk" checked><span></span></span></label>
+  <label class="tg"><span>Границы зон</span><span class="switch"><input type="checkbox" id="zonesChk" checked><span></span></span></label>
+  <label class="tg" id="fourdTg" style="display:none"><span>4D-сверка по проекту</span><span class="switch"><input type="checkbox" id="fourdChk" checked><span></span></span></label>
+  <div class="row" style="margin-top:14px"><button class="btn" id="replayBtn" style="width:100%;justify-content:center">Подсветить снова</button></div>
+  <div class="muted2" style="margin-top:10px;font-size:12px">Пробел — переключить «Было» / «Стало»</div>
+</div>
+
+<div id="detail" class="card">
+  <div class="eyebrow">Выбранное изменение</div>
+  <div class="card-title" id="dTitle" style="margin-top:4px"></div>
+  <div class="kv" id="dKv"></div>
+  <div id="dAi"></div>
+</div>
+
+<div id="fourd" class="card"></div>
+</div>
+
+<div id="tools" class="card">
+  <button class="tool" id="zoomIn" title="Приблизить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6M20 20l-4-4"/></svg></button>
+  <button class="tool" id="zoomOut" title="Отдалить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+  <button class="tool" id="topView" title="Вид сверху"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg></button>
+  <button class="tool" id="resetCam" title="Сбросить камеру"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button>
+</div>
+
+<div id="report"><div class="card">
+  <button class="btn x" id="reportClose">Закрыть</button>
+  <div class="eyebrow" id="rEyebrow"></div>
+  <h2 id="rTitle"></h2>
+  <p id="rHeadline"></p>
+  <div id="rZones"></div>
+  <h3>По видам работ</h3>
+  <table id="rTable"></table>
+  <div id="rWatch"></div>
+  <p class="muted2" style="margin-top:14px;font-size:12px">Описания построены без ИИ: <span id="rModel"></span>. Каждое изменение съёмки сопоставлено с элементами 4D-модели и историей съёмок; спорные пункты проверьте на модели.</p>
+</div></div>
+<div id="lightbox"><img alt="Снимок до и после"></div>
+
+<div id="viewBadge"></div>
+<div id="divider"><div class="line"></div><span class="lbl l" id="divL"></span><span class="lbl r" id="divR"></span><div class="handle">⇆</div></div>
+
+<div id="cmpbar" class="card">
+  <span class="cmp-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span>Сравнение</span></span>
+  <button class="datebtn" id="oldBtn" title="Дата «Было»"><span class="dot old"></span><span id="oldLabel">Выберите дату</span><span class="tag" id="oldTag"></span><span class="caret">▲</span></button>
+  <span class="arrow">→</span>
+  <button class="datebtn" id="newBtn" title="Дата «Стало»"><span class="dot new"></span><span id="newLabel">Выберите дату</span><span class="tag" id="newTag"></span><span class="caret">▲</span></button>
+  <span class="sep"></span>
+  <div class="seg" id="viewSeg">
+    <button data-v="old">Было</button>
+    <button data-v="split">Шторка</button>
+    <button data-v="new" class="on">Стало</button>
+  </div>
+</div>
+<div id="calendar" class="card">
+  <div class="cal-head">
+    <button class="cal-nav" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+    <div><div id="calMonth" class="cal-month"></div><div id="calSide" class="cal-side"></div></div>
+    <button class="cal-nav" id="calNext" aria-label="Следующий месяц">›</button>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<div id="help"><div class="card">
+  <button class="btn x" id="helpClose">Закрыть</button>
+  <h2>Как это работает</h2>
+  <p>Каждая аэросъёмка превращается в Agisoft в текстурированную 3D-модель. Режим сравнивает геометрию двух моделей и показывает только то, что физически изменилось внутри зон интереса.</p>
+  <h3>Как смотреть</h3>
+  <ul>
+    <li>Внизу выберите даты «Было» и «Стало» — откроется календарь, дни со съёмками отмечены точкой.</li>
+    <li><b>Было</b> — вся модель на раннюю дату: красным подсвечено то, что потом исчезнет, зелёным «призраком» — то, что появится.</li>
+    <li><b>Стало</b> — модель на позднюю дату: зелёным — что появилось, красным «призраком» — что исчезло.</li>
+    <li><b>Шторка</b> — слева «Было», справа «Стало», границу можно двигать. Пробел быстро переключает «Было» / «Стало».</li>
+    <li>Клик по изменению — приблизить и посмотреть площадь и перепад высот.</li>
+  </ul>
+  <h3>Как считается</h3>
+  <ol>
+    <li><b>Совмещение.</b> Модели приводятся к одной системе координат (съёмки с платформы совпадают до сантиметров; модель 11.11 из OBJ совмещена автоматически по рельефу).</li>
+    <li><b>Зоны интереса.</b> Учитываются только треугольники модели, целиком лежащие внутри корпусов.</li>
+    <li><b>Сравнение поверхностей.</b> Для каждого треугольника одной модели ищется ближайшая точка поверхности другой. Дальше 0,22–0,45 м — поверхность изменилась.</li>
+    <li><b>Сборка в объекты.</b> Соседние изменившиеся треугольники склеиваются в куски, мелочь меньше 4 м² отбрасывается как шум.</li>
+    <li><b>Фильтры.</b> Отбрасываются башенные краны, камни и колеи у земли и техника (жёлтые машины, белые грузовики, прицепы, тенты) — по цвету и форме. Их можно показать фильтром «Техника».</li>
+  </ol>
+  <h3>Ограничения прототипа</h3>
+  <ul>
+    <li>Фильтр техники работает по правилам, возможны пропуски и ложные срабатывания.</li>
+    <li>Тонкие элементы (арматура, связи) фотограмметрия восстанавливает неточно — часть мелких изменений может быть шумом.</li>
+    <li>Для лёгкости файла взят только участок стройки, текстуры уменьшены.</li>
+  </ul>
+</div></div>
+
+<div id="loading"><div class="box">
+  <div id="loadText">Загрузка…</div>
+  <div class="track"><div class="fill" id="loadFill"></div></div>
+</div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = (id) => document.getElementById(id);
+const MAN = JSON.parse($('manifest').textContent);
+const KIND = {
+  added:     { label: 'Добавлено', color: new THREE.Color('#2ee37f'), css: 'var(--added)' },
+  removed:   { label: 'Убрано',    color: new THREE.Color('#ff4d5e'), css: 'var(--removed)' },
+  modified:  { label: 'Изменено',  color: new THREE.Color('#ffb020'), css: 'var(--modified)' },
+  equipment: { label: 'Техника',   color: new THREE.Color('#8fa6c4'), css: 'var(--equipment)' },
+};
+const dm = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
+const dmy = (d) => dm(d) + '.' + d.slice(0, 4);
+const ru = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100;
+  return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many; };
+const fmtArea = (a) => Math.round(a).toLocaleString('ru-RU') + ' м²';
+
+// ---------- renderer / scene ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const size = () => [canvas.clientWidth, canvas.clientHeight];
+renderer.setSize(...size(), false);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#000000');
+// No logarithmic depth: it disables polygonOffset, which keeps highlighted pieces above the base mesh.
+const camera = new THREE.PerspectiveCamera(45, size()[0] / size()[1], 1, 4000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.48;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const outline = new OutlinePass(new THREE.Vector2(...size()), scene, camera);
+outline.edgeStrength = 4; outline.edgeGlow = 0.6; outline.edgeThickness = 1.5;
+outline.visibleEdgeColor.set('#ffffff'); outline.hiddenEdgeColor.set('#6b7a8c');
+composer.addPass(outline);
+composer.addPass(new OutputPass());
+
+// Surveys are Z-up (Agisoft); three.js is Y-up. inner = survey coords re-centred on the zones.
+const outer = new THREE.Group(); outer.rotation.x = -Math.PI / 2; scene.add(outer);
+const inner = new THREE.Group(); outer.add(inner);
+const zb = new THREE.Box3();
+for (const z of MAN.zones) for (const [x, y] of z.polygon) zb.expandByPoint(new THREE.Vector3(x, y, 0));
+const centre = zb.getCenter(new THREE.Vector3()); centre.z = 136;
+inner.position.copy(centre).multiplyScalar(-1);
+
+const zoneLines = new THREE.Group(); inner.add(zoneLines);
+for (const z of MAN.zones) {
+  const pts = z.polygon.map(([x, y]) => new THREE.Vector3(x, y, 137));
+  const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineDashedMaterial({ color: 0x3b8bff, dashSize: 3, gapSize: 2, transparent: true, opacity: 0.6, depthTest: false }));
+  line.computeLineDistances(); line.renderOrder = 10; zoneLines.add(line);
+}
+
+// ---------- shaders ----------
+const shared = { uTime: { value: 0 }, uSweep: { value: 1e4 }, uDim: { value: 0.55 } };
+function baseMaterial(tex) {
+  const m = new THREE.MeshBasicMaterial({ map: tex });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uDim = shared.uDim;
+    s.fragmentShader = 'uniform float uDim;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      float l = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(l) * 0.72, uDim);`);
+  };
+  m.customProgramCacheKey = () => 'base';
+  return m;
+}
+// A piece is "solid" when it belongs to the survey on screen, a "ghost" when it belongs to the other one.
+function setGhost(m, ghost) {
+  m.userData.ghost = ghost;
+  m.userData.u.uGhost.value = ghost ? 1 : 0;
+  m.transparent = ghost; m.depthWrite = !ghost; m.side = ghost ? THREE.DoubleSide : THREE.FrontSide;
+  m.needsUpdate = true;
+}
+function pieceMaterial(tex, kind) {
+  const m = new THREE.MeshBasicMaterial({ map: tex });
+  const u = { uTint: { value: KIND[kind].color.clone() }, uHover: { value: 0 }, uGhost: { value: 0 } };
+  m.userData.u = u;
+  m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u, { uTime: shared.uTime, uSweep: shared.uSweep });
+    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = 'varying vec3 vW; uniform vec3 uTint; uniform float uTime, uSweep, uHover, uGhost;\n'
+      + s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      // A band of light sweeps across the site; pieces it has passed stay tinted.
+      float d = vW.x - uSweep;
+      float wave = exp(-d * d / 60.0);
+      float passed = 1.0 - smoothstep(-2.0, 2.0, d);
+      float pulse = 0.5 + 0.5 * sin(uTime * 5.0);
+      vec3 c = gl_FragColor.rgb;
+      if (uGhost > 0.5) {
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = mix(vec3(l), uTint, 0.55);
+        gl_FragColor.a = (0.55 + 0.25 * uHover * pulse) * passed + wave * 0.9;
+      } else {
+        c = mix(c, uTint, 0.35 * passed);
+      }
+      gl_FragColor.rgb = c + uTint * (wave * 1.25 + passed * 0.16 + uHover * (0.28 + 0.22 * pulse));
+      if (gl_FragColor.a < 0.01) discard;`);
+  };
+  m.customProgramCacheKey = () => 'piece' + (m.userData.ghost ? 'g' : '');
+  return m;
+}
+
+// ---------- embedded survey data ----------
+async function blobBytes(id) {
+  const res = await fetch('data:application/octet-stream;base64,' + $(id).textContent.trim());
+  return res.arrayBuffer();
+}
+async function gunzip(buf) {
+  const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(s).arrayBuffer();
+}
+const surveys = {};
+const pending = {};
+function loadSurvey(date, onStep) {
+  if (surveys[date]) return Promise.resolve(surveys[date]);
+  return (pending[date] ??= decodeSurvey(date, onStep));
+}
+async function decodeSurvey(date, onStep) {
+  const info = MAN.dates.find((d) => d.date === date);
+  const group = new THREE.Group(); group.visible = false; inner.add(group);
+  const pages = [];
+  for (const pg of info.pages) {
+    const raw = await gunzip(await blobBytes(pg.geo));
+    const nv = pg.verts, nt = pg.tris;
+    const q = new Uint16Array(raw, 0, nv * 3);
+    const quv = new Uint16Array(raw, nv * 6, nv * 2);
+    const idx = new Uint32Array(raw.slice(nv * 10, nv * 10 + nt * 12));
+    const pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+    const [mn, mx] = pg.bbox;
+    for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = mn[k] + (q[i * 3 + k] / 65535) * (mx[k] - mn[k]);
+    for (let i = 0; i < nv * 2; i++) uv[i] = quv[i] / 65535;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeBoundingSphere();
+    const bmp = await createImageBitmap(new Blob([await blobBytes(pg.tex)], { type: 'image/jpeg' }));
+    const tex = new THREE.Texture(bmp);
+    tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.needsUpdate = true;
+    const mesh = new THREE.Mesh(g, baseMaterial(tex));
+    group.add(mesh);
+    pages.push({ name: pg.name, mesh, geometry: g, texture: tex });
+    onStep?.();
+  }
+  return (surveys[date] = { pages, group, byName: Object.fromEntries(pages.map((p) => [p.name, p])) });
+}
+
+// ---------- state ----------
+const state = { kinds: { added: true, removed: true, modified: true, equipment: false },
+  zone: '', minArea: 20, mode: true, selected: null, view: 'new', split: 0.5, hideNoise: true, clean: true };
+let pieces = [];     // { change, meshes[] }
+let cur = null;      // { pair, old, neu }
+let dimTarget = 0.55;
+for (const z of MAN.zones) $('zoneSel').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.name}</option>`);
+
+// ---------- comparison bar + calendar ----------
+const allDates = MAN.dates.map((d) => d.date);
+const chosen = { old: null, new: null };
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const cal = { side: null, y: 0, m: 0 };
+const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const pairIndex = (o, n) => MAN.pairs.findIndex((p) => p.old === o && p.new === n);
+
+function refreshPickers() {
+  for (const side of ['old', 'new']) {
+    const d = chosen[side];
+    $(side + 'Label').textContent = d ? dmy(d) : 'Выберите дату';
+    $(side + 'Tag').textContent = d === allDates[allDates.length - 1] ? 'текущий' : '';
+    $(side + 'Btn').classList.toggle('open', cal.side === side);
+  }
+  for (const b of $('viewSeg').children) {
+    if (b.dataset.v === 'old') b.textContent = chosen.old ? `Было ${dm(chosen.old)}` : 'Было';
+    if (b.dataset.v === 'new') b.textContent = chosen.new ? `Стало ${dm(chosen.new)}` : 'Стало';
+  }
+}
+function openCalendar(side) {
+  if (cal.side === side) return closeCalendar();
+  cal.side = side;
+  const d = chosen[side] || allDates[allDates.length - 1];
+  cal.y = +d.slice(0, 4); cal.m = +d.slice(5, 7) - 1;
+  renderCalendar();
+  const r = $(side + 'Btn').getBoundingClientRect(), pop = $('calendar');
+  pop.style.display = 'block';
+  pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px';
+  pop.style.bottom = (innerHeight - r.top + 8) + 'px';
+  refreshPickers();
+}
+function closeCalendar() { cal.side = null; $('calendar').style.display = 'none'; refreshPickers(); }
+function renderCalendar() {
+  const side = cal.side;
+  $('calMonth').textContent = `${MONTHS[cal.m]}, ${cal.y}`;
+  $('calSide').innerHTML = `<span class="dot ${side}"></span>${side === 'old' ? 'Было' : 'Стало'}`;
+  const days = new Date(cal.y, cal.m + 1, 0).getDate();
+  const lead = (new Date(cal.y, cal.m, 1).getDay() + 6) % 7;   // Monday first
+  let html = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((w) => `<span class="wd">${w}</span>`).join('');
+  html += '<span></span>'.repeat(lead);
+  for (let d = 1; d <= days; d++) {
+    const key = iso(cal.y, cal.m, d);
+    const cls = ['day', key === chosen.old ? 'sel-old' : '', key === chosen.new ? 'sel-new' : ''].join(' ');
+    html += allDates.includes(key) ? `<button class="${cls}" data-date="${key}">${d}<i></i></button>` : `<span class="${cls}">${d}</span>`;
+  }
+  $('calGrid').innerHTML = html;
+  for (const b of $('calGrid').querySelectorAll('button')) b.onclick = () => { closeCalendar(); choose(side, b.dataset.date); };
+  const prev = new Date(cal.y, cal.m - 1, 1), next = new Date(cal.y, cal.m + 1, 1);
+  $('calPrev').disabled = !allDates.some((d) => d < iso(cal.y, cal.m, 1));
+  $('calNext').disabled = !allDates.some((d) => d > iso(cal.y, cal.m, days));
+  $('calPrev').onclick = () => { cal.y = prev.getFullYear(); cal.m = prev.getMonth(); renderCalendar(); };
+  $('calNext').onclick = () => { cal.y = next.getFullYear(); cal.m = next.getMonth(); renderCalendar(); };
+}
+function choose(side, d) {
+  chosen[side] = d;
+  if (chosen.old >= chosen.new) {
+    // Keep the chosen date and move the other side to the nearest valid neighbour.
+    const i = allDates.indexOf(d);
+    if (side === 'old') chosen.new = allDates[Math.min(i + 1, allDates.length - 1)];
+    else chosen.old = allDates[Math.max(i - 1, 0)];
+    if (chosen.old >= chosen.new) { chosen.old = allDates[0]; chosen.new = allDates[1]; }
+  }
+  refreshPickers();
+  const i = pairIndex(chosen.old, chosen.new);
+  if (i >= 0) showPair(i);
+}
+$('oldBtn').onclick = (e) => { e.stopPropagation(); openCalendar('old'); };
+$('newBtn').onclick = (e) => { e.stopPropagation(); openCalendar('new'); };
+$('calendar').onclick = (e) => e.stopPropagation();
+document.addEventListener('click', () => { if (cal.side) closeCalendar(); });
+$('viewSeg').onclick = (e) => { const v = e.target.closest('button')?.dataset.v; if (v) setView(v); };
+
+// ---------- views: Было / Шторка / Стало ----------
+function applyView() {
+  if (!cur) return;
+  const v = state.view;
+  for (const s of Object.values(surveys)) s.group.visible = false;
+  cur.old.group.visible = v !== 'new';
+  cur.neu.group.visible = v !== 'old';
+  for (const p of pieces) for (const m of p.meshes) {
+    const ghost = v === 'split' ? false : m.userData.side !== v;
+    if (m.material.userData.ghost !== ghost) setGhost(m.material, ghost);
+    m.renderOrder = ghost ? 3 : 2;
+  }
+  [...$('viewSeg').children].forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  $('divider').style.display = v === 'split' ? 'block' : 'none';
+  $('divL').textContent = `Было · ${dmy(cur.pair.old)}`;
+  $('divR').textContent = `Стало · ${dmy(cur.pair.new)}`;
+  placeDivider();
+  const badge = $('viewBadge');
+  if (v === 'split') badge.style.display = 'none';
+  else {
+    badge.style.display = 'block';
+    badge.textContent = v === 'old' ? `Было · ${dmy(cur.pair.old)}` : `Стало · ${dmy(cur.pair.new)}`;
+    badge.style.background = v === 'old' ? 'rgba(255,157,46,.92)' : 'rgba(59,139,255,.92)';
+    badge.style.color = v === 'old' ? '#1b1206' : '#fff';
+  }
+  applyFilters();
+}
+function setView(v) { state.view = v; applyView(); renderFourd(); }
+
+// ---------- scan vs 4D model (scan4d.py + history4d.py via fourd_scan_export.py, same as the 4D page) ----------
+// Built elements are drawn solid (linear members as slim bars, slabs and decks as plates); the rest of
+// the design stays a faint wireframe for context, so the picture shows "what stands" at a glance.
+const F4 = MAN.fourd;
+const F4_COL = { 2: new THREE.Color('#76b900'), 1: new THREE.Color('#ffb020'), lost: new THREE.Color('#ff4d5e'), new: new THREE.Color('#3bd6ff') };
+const F4_W = { col: 0.32, beam: 0.12 };
+const F4_PLANE = new Set(['found', 'slab', 'roof']);
+const F4_KIND = { found: 'фундаменты', col: 'колонны', beam: 'балки и фермы', slab: 'перекрытия', roof: 'кровля' };
+const F4_ORDER = ['found', 'col', 'beam', 'slab', 'roof'];
+let f4 = null;
+if (F4) {
+  $('fourdTg').style.display = '';
+  const group = new THREE.Group(); inner.add(group);
+  // Faint design wireframe of everything.
+  const wire = [];
+  for (const e of F4.elements) for (const s of e.segs) wire.push(...s);
+  const wireGeo = new THREE.BufferGeometry();
+  wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
+  group.add(new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: 0xdfe6ee, transparent: true, opacity: 0.16, depthWrite: false })));
+  // Solid bars for linear members.
+  const bars = [];
+  F4.elements.forEach((e, i) => { if (!F4_PLANE.has(e.k)) e.segs.forEach((sg) => bars.push([i, sg])); });
+  const barMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }), bars.length);
+  const q = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
+  const barMat = bars.map(([i, sg]) => {
+    const a = new THREE.Vector3(sg[0], sg[1], sg[2]), b = new THREE.Vector3(sg[3], sg[4], sg[5]);
+    const dir = b.clone().sub(a), len = dir.length(), w = F4_W[F4.elements[i].k] || 0.1;
+    q.setFromUnitVectors(zAxis, dir.normalize());
+    return new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(w, w, len));
+  });
+  group.add(barMesh);
+  // Plates for slabs, decks and roof bays (corners = starts of the perimeter segments).
+  const plates = [];
+  F4.elements.forEach((e, i) => {
+    if (!F4_PLANE.has(e.k)) return;
+    const pos = [];
+    for (let k = 0; k + 3 < e.segs.length; k += 4) {
+      const c = [0, 1, 2, 3].map((j) => e.segs[k + j].slice(0, 3));
+      pos.push(...c[0], ...c[1], ...c[2], ...c[0], ...c[2], ...c[3]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }));
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+    mesh.add(edge);
+    group.add(mesh);
+    plates.push([i, mesh, edge]);
+  });
+  f4 = { group, barMesh, bars, barMat, plates };
+}
+const f4Date = () => cur && (state.view === 'old' ? cur.pair.old : cur.pair.new);
+function f4Status(date) { return F4?.states[date] || null; }
+function f4Look(st, prev, i) {
+  // Colour key of an element, or null when it is not drawn solid (not built / not checkable).
+  const s = st[i];
+  if (prev && prev[i] === 2 && s === 0) return 'lost';
+  // Appeared: was not there; for slabs and decks also "partly there" (laid bay by bay). Columns that flicker
+  // between partly and fully visible (inner K3 under the trusses) do not count.
+  if (s === 2) return prev && (prev[i] === 0 || (prev[i] === 1 && F4_PLANE.has(F4.elements[i].k))) ? 'new' : 2;
+  if (s === 1) return 1;
+  return null;
+}
+function renderFourd() {
+  const card = $('fourd');
+  if (!F4 || !cur) { card.style.display = 'none'; return; }
+  const on = $('fourdChk').checked, date = f4Date(), st = f4Status(date);
+  const prev = state.view === 'old' ? null : f4Status(cur.pair.old);
+  f4.group.visible = on && !!st;
+  card.style.display = on ? 'block' : 'none';
+  if (!st) {
+    card.innerHTML = `<div class="src">${AI_MARK} 4D-сверка по проекту</div>
+      <p class="muted" style="margin:6px 0 0">Для ${dmy(date)} сверка не считалась. Есть: ${Object.keys(F4.states).map(dmy).join(', ')}.</p>`;
+    return;
+  }
+  const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  f4.bars.forEach(([i], k) => {
+    const look = f4Look(st, prev, i);
+    f4.barMesh.setMatrixAt(k, look === null ? hidden : f4.barMat[k]);
+    if (look !== null) f4.barMesh.setColorAt(k, F4_COL[look]);
+  });
+  f4.barMesh.instanceMatrix.needsUpdate = true;
+  if (f4.barMesh.instanceColor) f4.barMesh.instanceColor.needsUpdate = true;
+  for (const [i, mesh, edge] of f4.plates) {
+    const look = f4Look(st, prev, i);
+    mesh.visible = look !== null;
+    if (look !== null) { mesh.material.color.copy(F4_COL[look]); edge.material.color.copy(F4_COL[look]); }
+  }
+  const byObj = (id) => F4.elements.map((e, i) => i).filter((i) => F4.elements[i].o === id);
+  const rows = F4.objs.map((o) => {
+    const idx = byObj(o.id);
+    const cnt = (k) => { const s = idx.filter((i) => F4.elements[i].k === k); return s.length ? `${F4_KIND[k]} ${s.filter((i) => st[i] === 2).length}/${s.length}` : ''; };
+    return `<div class="bld" data-o="${o.id}"><b>${o.name} <span class="muted2">${o.id}</span></b>
+      <span>${F4_ORDER.map(cnt).filter(Boolean).join(' · ')}</span></div>`;
+  }).join('');
+  // Changes grouped per building and element type, e.g. "Энергоцентр №1: профлист — 9 пролётов".
+  const grouped = (pred) => {
+    const g = {};
+    F4.elements.forEach((e, i) => { if (pred(i)) ((g[e.o] ??= {})[e.k] ??= []).push(e); });
+    return Object.entries(g).map(([o, ks]) => `${F4.objs.find((x) => x.id === o).name}: ` + Object.entries(ks).map(([k, es]) =>
+      es.length > 6 || F4_PLANE.has(k) ? `${F4_KIND[k]} — ${es.length} шт.` : es.map((e) => e.label).join(', ')).join('; '));
+  };
+  const news = prev ? grouped((i) => f4Look(st, prev, i) === 'new') : [];
+  const lost = prev ? grouped((i) => f4Look(st, prev, i) === 'lost') : [];
+  card.innerHTML = `<div class="src">${AI_MARK} 4D-сверка по проекту · ${dmy(date)}</div>
+    <div class="legend"><span><i style="background:#76b900"></i>построено</span>${prev ? `<span><i style="background:#3bd6ff"></i>появилось с ${dm(cur.pair.old)}</span>` : ''}
+      <span><i style="background:#ffb020"></i>видно частично</span><span><i style="background:#ff4d5e"></i>пропало — проверить</span>
+      <span><i style="background:transparent;border:1px solid #9aa4b0"></i>контур — по проекту, на съёмке ещё нет или не видно</span></div>
+    <p class="muted2" style="margin:4px 0 0;font-size:12px">Те же решения по элементам, что в «BIM ЦОД Экибастуз 4D» (scan4d + история съёмок).</p>
+    ${rows}
+    ${prev ? `<div class="news"><b>Появилось с ${dmy(cur.pair.old)}:</b><br>${news.length ? news.map(esc).join('<br>') : 'нет уверенных изменений'}</div>` : ''}
+    ${lost.length ? `<div class="news" style="color:#ffd58a"><b>Проверить</b> (было видно, теперь нет):<br>${lost.map(esc).join('<br>')}</div>` : ''}`;
+  for (const el of card.querySelectorAll('.bld')) el.onclick = () => {
+    const b = new THREE.Box3();
+    for (const e of F4.elements) if (e.o === el.dataset.o) for (const s of e.segs) b.expandByPoint(new THREE.Vector3(s[0], s[1], s[2])).expandByPoint(new THREE.Vector3(s[3], s[4], s[5]));
+    inner.updateMatrixWorld(true);
+    flyToBox(b.applyMatrix4(inner.matrixWorld));
+  };
+}
+$('fourdChk').onchange = () => renderFourd();
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && cal.side) return closeCalendar();
+  if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) {
+    e.preventDefault(); setView(state.view === 'old' ? 'new' : 'old');
+  }
+});
+function placeDivider() { $('divider').style.left = (state.split * innerWidth) + 'px'; }
+{
+  let drag = false;
+  $('divider').querySelector('.handle').addEventListener('pointerdown', (e) => { drag = true; e.target.setPointerCapture(e.pointerId); });
+  addEventListener('pointermove', (e) => { if (!drag) return; state.split = Math.min(0.95, Math.max(0.05, e.clientX / innerWidth)); placeDivider(); });
+  addEventListener('pointerup', () => { drag = false; });
+}
+
+// ---------- clean change volumes (footprints.py): outline extruded over the change's height ----------
+// Part colours by what physically happened: material brought in / built (green), taken away (red).
+const SIGN = {
+  fill: { color: new THREE.Color('#2ee37f'), css: 'var(--added)', label: 'Насыпь' },
+  cut: { color: new THREE.Color('#ff4d5e'), css: 'var(--removed)', label: 'Выемка' },
+  added: { color: new THREE.Color('#2ee37f'), css: 'var(--added)', label: 'Появилось' },
+  removed: { color: new THREE.Color('#ff4d5e'), css: 'var(--removed)', label: 'Исчезло' },
+};
+const fmtVol = (v) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v)).toLocaleString('ru-RU')} м³`;
+const groundSum = (c) => {
+  if (!c.fp?.ground) return null;
+  const s = { fill: null, cut: null };
+  for (const p of c.fp.parts) s[p.sign] = p;
+  return s;
+};
+function makePrism(ch) {
+  if (!ch.fp) return null;
+  const g = new THREE.Group();
+  const mats = [];
+  for (const part of ch.fp.parts) {
+    const col = ch.kind === 'equipment' ? KIND.equipment.color : SIGN[part.sign].color;
+    const [z0, z1] = part.z;
+    const fillMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+    const lineMat = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.95 });
+    mats.push(fillMat);
+    for (const poly of part.polys) {
+      const shape = new THREE.Shape(poly[0].map(([x, y]) => new THREE.Vector2(x, y)));
+      for (const h of poly.slice(1)) shape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: false });
+      geo.translate(0, 0, z0);
+      const fill = new THREE.Mesh(geo, fillMat);
+      fill.userData.change = ch; fill.userData.side = 'both'; fill.renderOrder = 3;
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), lineMat);
+      edges.renderOrder = 3;
+      g.add(fill, edges);
+    }
+  }
+  g.userData = { mats };
+  inner.add(g);
+  return g;
+}
+const prismMeshes = (p) => p.prism ? p.prism.children.filter((o) => o.isMesh) : [];
+
+// ---------- pair switching ----------
+function clearPieces() {
+  // Disposing also frees the shared position/uv buffers on the GPU; the base mesh re-uploads them on the next frame.
+  for (const p of pieces) for (const m of p.meshes) { m.geometry.dispose(); m.material.dispose(); inner.remove(m); }
+  for (const p of pieces) if (p.prism) { p.prism.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); inner.remove(p.prism); }
+  pieces = [];
+  outline.selectedObjects = [];
+}
+let showToken = 0;
+async function showPair(i) {
+  const pair = MAN.pairs[i];
+  chosen.old = pair.old; chosen.new = pair.new; refreshPickers();
+  const need = [pair.old, pair.new].filter((d) => !surveys[d]);
+  const total = need.reduce((a, d) => a + MAN.dates.find((x) => x.date === d).pages.length, 0);
+  let done = 0;
+  if (total) {
+    $('loading').style.display = 'grid';
+    $('loadText').textContent = `Распаковка моделей ${need.map(dmy).join(' и ')}…`;
+    $('loadFill').style.width = '0%';
+  }
+  const step = () => { done++; $('loadFill').style.width = (done / total * 100) + '%'; };
+  const token = ++showToken;
+  const old = await loadSurvey(pair.old, step), neu = await loadSurvey(pair.new, step);
+  if (token !== showToken) return;   // a newer date choice arrived while this one was loading
+  $('loading').style.display = 'none';
+  clearPieces();
+  state.selected = null; $('detail').style.display = 'none';
+  cur = { pair, old, neu };
+
+  for (const ch of pair.changes) {
+    const meshes = [];
+    for (const part of ch.parts) {
+      const src = (part.side === 'old' ? old : neu).byName[part.node];
+      if (!src) continue;
+      const sIdx = src.geometry.index.array;
+      const idx = new Uint32Array(part.tris.length * 3);
+      part.tris.forEach((t, k) => { idx[k * 3] = sIdx[t * 3]; idx[k * 3 + 1] = sIdx[t * 3 + 1]; idx[k * 3 + 2] = sIdx[t * 3 + 2]; });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', src.geometry.attributes.position);
+      g.setAttribute('uv', src.geometry.attributes.uv);
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      g.computeBoundingSphere();
+      const kind = ch.kind === 'modified' || ch.kind === 'equipment' ? ch.kind : (part.side === 'old' ? 'removed' : 'added');
+      const m = new THREE.Mesh(g, pieceMaterial(src.texture, kind));
+      m.userData.change = ch;
+      m.userData.side = part.side;
+      inner.add(m); meshes.push(m);
+    }
+    pieces.push({ change: ch, meshes, prism: makePrism(ch) });
+  }
+
+  const counts = { added: 0, removed: 0, modified: 0, equipment: 0 };
+  let addA = 0, remA = 0;
+  for (const c of pair.changes) { counts[c.kind]++; if (c.kind !== 'equipment') { addA += c.areaAdded; remA += c.areaRemoved; } }
+  const n = pair.changes.length - counts.equipment;
+  const days = Math.round((new Date(pair.new) - new Date(pair.old)) / 864e5);
+  $('pairTitle').textContent = `${dmy(pair.old)} → ${dmy(pair.new)}`;
+  $('pairSub').textContent = `${days} ${ru(days, 'день', 'дня', 'дней')} между съёмками` + (pair.label ? ` · ${pair.label}` : '');
+  $('stats').innerHTML = `<div class="stat"><b>${n}</b><span>${ru(n, 'изменение', 'изменения', 'изменений')}</span></div>
+    <div class="stat"><b style="color:var(--added)">+${fmtArea(addA)}</b><span>появилось</span></div>
+    <div class="stat"><b style="color:var(--removed)">−${fmtArea(remA)}</b><span>исчезло</span></div>`;
+  renderAiSummary(pair);
+  $('kinds').innerHTML = '';
+  for (const k of Object.keys(KIND)) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.kinds[k] ? '' : ' off');
+    b.innerHTML = `<span class="dot" style="background:${KIND[k].css}"></span>${KIND[k].label} <span class="muted2">${counts[k]}</span>`;
+    if (k === 'equipment') b.title = 'Машины, краны, прицепы, материалы — отфильтрованы как временные. Включите, чтобы проверить фильтр.';
+    b.onclick = () => { state.kinds[k] = !state.kinds[k]; b.classList.toggle('off', !state.kinds[k]); applyFilters(); };
+    $('kinds').appendChild(b);
+  }
+  applyView();
+  renderFourd();
+  startSweep();
+}
+
+// ---------- list & filters ----------
+const areaOf = (c) => c.areaAdded + c.areaRemoved;
+// No second opinion: the geometric detector's kind is final; descriptions come from the 4D model.
+const isNoise = () => false;
+const visibleChange = (c) => state.mode && state.kinds[c.kind] && (!state.zone || c.zone === state.zone) && areaOf(c) >= state.minArea
+;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const snapUrl = (c) => c.snap ? 'data:image/jpeg;base64,' + $(c.snap).textContent.trim() : null;
+const srcName = (pair) => pair?.descSource || '4D-модель + геометрия съёмок';
+const AI_MARK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>';
+
+// ---------- summary & report (counts of the model-based descriptions) ----------
+const CAT_ORDER = ['model', 'earthworks', 'outside', 'equipment'];
+function catCounts(pair) {
+  const agg = {};
+  for (const c of pair.changes) if (c.desc) {
+    const k = c.desc.category;
+    (agg[k] ??= { name: c.desc.categoryName, n: 0, a: 0 }).n++;
+    agg[k].a += areaOf(c);
+  }
+  return CAT_ORDER.filter((k) => agg[k]).map((k) => [k, agg[k]]);
+}
+function renderAiSummary(pair) {
+  const box = $('aiSummary');
+  const cats = catCounts(pair);
+  if (!cats.length) { box.innerHTML = ''; return; }
+  const txt = cats.filter(([k]) => k !== 'equipment').map(([, v]) => `${esc(v.name)} — <b style="color:var(--g900)">${v.n}</b>`).join(' · ')
+    + (cats.some(([k]) => k === 'equipment') ? `<br><span class="muted2">техника и материалы — ${cats.find(([k]) => k === 'equipment')[1].n}, в счёт не входят</span>` : '');
+  box.innerHTML = `<div class="ai"><div class="src">${AI_MARK} ${esc(srcName(pair))} · сводка</div>
+    <p>${txt}</p>
+    <button class="lnk" id="reportBtn">Открыть отчёт →</button></div>`;
+  $('reportBtn').onclick = () => openReport(pair);
+}
+function openReport(pair) {
+  const cats = catCounts(pair);
+  $('rEyebrow').textContent = `Отчёт о ходе стройки · ${srcName(pair)}`;
+  $('rModel').textContent = srcName(pair);
+  $('rTitle').textContent = `${dmy(pair.old)} → ${dmy(pair.new)}`;
+  const onModel = pair.changes.filter((c) => c.desc?.category === 'model');
+  const byObj = {};
+  for (const c of onModel) { const o = c.desc.title.split(':')[0]; (byObj[o] ??= []).push(c); }
+  const eq = pair.changes.filter((c) => c.kind === 'equipment').length, real = pair.changes.length - eq;
+  $('rHeadline').textContent = `${real} ${ru(real, 'изменение', 'изменения', 'изменений')} в зонах, из них на элементах модели — ${onModel.length}. Техника и материалы (${eq}) в счёт не входят.`;
+  $('rZones').innerHTML = Object.entries(byObj).sort((a, b) => b[1].length - a[1].length)
+    .map(([o, l]) => `<div class="zone"><b>${esc(o)}</b><span class="muted">${l.map((c) => `#${c.id} ${esc(c.desc.title.split(': ')[1] || '')}`).join('; ')}</span></div>`).join('');
+  $('rTable').innerHTML = cats.map(([k, v]) => `<tr><td>${esc(v.name)}${k === 'equipment' ? ' <span class="tagc noise">не работа</span>' : ''}</td><td>${v.n} шт.</td><td>${fmtArea(v.a)}</td></tr>`).join('');
+  const out = pair.changes.filter((c) => c.desc?.category === 'outside');
+  $('rWatch').innerHTML = out.length ? `<div class="watch"><b>Проверить вручную (нет в модели):</b> ${out.map((c) => '#' + c.id).join(', ')}</div>` : '';
+  $('report').style.display = 'grid';
+}
+$('reportClose').onclick = () => { $('report').style.display = 'none'; };
+$('report').onclick = (e) => { if (e.target === $('report')) $('report').style.display = 'none'; };
+$('lightbox').onclick = () => { $('lightbox').style.display = 'none'; };
+const rawVisible = (p) => visibleChange(p.change) && !(state.clean && p.prism);
+function applyFilters() {
+  for (const p of pieces) {
+    for (const m of p.meshes) m.visible = rawVisible(p);
+    if (p.prism) p.prism.visible = state.clean && visibleChange(p.change);
+  }
+  renderList();
+}
+function renderList() {
+  const list = $('list'); list.innerHTML = '';
+  if (!cur) return;
+  const items = cur.pair.changes.filter(visibleChange);
+  if (!items.length) { list.innerHTML = '<div class="muted2" style="padding:12px">Нет изменений по выбранным фильтрам</div>'; return; }
+  for (const c of items) {
+    const el = document.createElement('div');
+    el.className = 'item' + (state.selected === c ? ' sel' : '') + (isNoise(c) ? ' noise' : '');
+    const gs = groundSum(c);
+    const a = gs ? [gs.fill ? fmtVol(gs.fill.vol) : '', gs.cut ? fmtVol(gs.cut.vol) : ''].filter(Boolean).join(' / ')
+      : [c.areaAdded ? `+${c.areaAdded} м²` : '', c.areaRemoved ? `−${c.areaRemoved} м²` : ''].filter(Boolean).join(' / ');
+    const barCss = gs ? ((gs.fill?.vol || 0) >= -(gs.cut?.vol || 0) ? SIGN.fill.css : SIGN.cut.css) : KIND[c.kind].css;
+    el.innerHTML = c.desc
+      ? `<span class="bar" style="background:${barCss}"></span>
+        <span class="t">${esc(c.desc.title)}<small>#${c.id}</small></span><span class="a">${a}</span>
+        <span class="m">${esc(c.desc.categoryName)} · ${c.zoneName}</span>`
+      : `<span class="bar" style="background:${barCss}"></span>
+        <span class="t">${gs ? 'Земляные работы' : KIND[c.kind].label} #${c.id}</span><span class="a">${a}</span>
+        <span class="m">${c.zoneName} · перепад ${c.shift} м · по высоте ${c.height} м</span>`;
+    el.onclick = () => select(c);
+    el.onmouseenter = () => setHover(c);
+    el.onmouseleave = () => setHover(null);
+    list.appendChild(el);
+  }
+}
+$('zoneSel').onchange = (e) => { state.zone = e.target.value; applyFilters(); if (state.zone) flyToZone(state.zone); };
+$('minArea').oninput = (e) => { state.minArea = +e.target.value; $('minAreaV').textContent = `${state.minArea} м²`; applyFilters(); };
+$('modeChk').onchange = (e) => { state.mode = e.target.checked; applyFilters();
+  dimTarget = state.mode && $('dimChk').checked ? 0.55 : 0; if (state.mode) startSweep(); };
+$('dimChk').onchange = (e) => { dimTarget = e.target.checked && state.mode ? 0.55 : 0; };
+$('zonesChk').onchange = (e) => { zoneLines.visible = e.target.checked; };
+$('cleanChk').onchange = (e) => { state.clean = e.target.checked; applyFilters(); setHover(hovered); };
+$('replayBtn').onclick = () => startSweep();
+$('helpBtn').onclick = () => { $('help').style.display = 'grid'; };
+$('helpClose').onclick = () => { $('help').style.display = 'none'; };
+$('help').onclick = (e) => { if (e.target === $('help')) $('help').style.display = 'none'; };
+
+// ---------- selection & hover ----------
+let hovered = null;
+function setHover(c) {
+  hovered = c;
+  for (const p of pieces) for (const m of p.meshes) m.material.userData.u.uHover.value = (p.change === c || p.change === state.selected) ? 1 : 0;
+  outline.selectedObjects = pieces.filter((p) => p.change === c || p.change === state.selected)
+    .flatMap((p) => state.clean && p.prism ? prismMeshes(p) : p.meshes);
+  for (const p of pieces) if (p.prism) {
+    const on = p.change === c || p.change === state.selected;
+    for (const m of p.prism.userData.mats) m.opacity = on ? 0.45 : 0.22;
+  }
+}
+function changeBoxWorld(c, pad = 2) {
+  const b = new THREE.Box3(new THREE.Vector3(...c.bbox[0]).subScalar(pad), new THREE.Vector3(...c.bbox[1]).addScalar(pad));
+  inner.updateMatrixWorld(true);
+  return b.applyMatrix4(inner.matrixWorld);
+}
+function select(c) {
+  state.selected = c; setHover(c); renderList();
+  $('detail').style.display = 'block';
+  const gs = groundSum(c);
+  $('dTitle').innerHTML = gs
+    ? `<span style="color:${(gs.fill?.vol || 0) >= -(gs.cut?.vol || 0) ? SIGN.fill.css : SIGN.cut.css}">●</span> Земляные работы #${c.id}`
+    : `<span style="color:${KIND[c.kind].css}">●</span> ${KIND[c.kind].label} #${c.id}`;
+  const rows = [['Зона', c.zoneName]];
+  if (gs) {
+    // Signed result of differencing the two surfaces: where ground rose (fill) and sank (cut).
+    if (gs.fill) rows.push(['Насыпь', `${gs.fill.area} м² · ${fmtVol(gs.fill.vol)}`]);
+    if (gs.cut) rows.push(['Выемка', `${gs.cut.area} м² · ${fmtVol(gs.cut.vol)}`]);
+  } else {
+    if (c.areaAdded) rows.push(['Появилось', `${c.areaAdded} м²`]);
+    if (c.areaRemoved) rows.push(['Исчезло', `${c.areaRemoved} м²`]);
+    rows.push(['Перепад (медиана)', `${c.shift} м`], ['Размер по высоте', `${c.height} м`]);
+  }
+  $('dKv').innerHTML = rows.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+  $('detail').classList.toggle('wide', !!(c.desc || c.snap));
+  if (c.desc || c.snap) {
+    const url = snapUrl(c);
+    $('dAi').innerHTML = `<div class="ai"><div class="src">${AI_MARK} ${esc(srcName(cur?.pair))}</div>
+      ${c.desc ? `<div class="h">${esc(c.desc.title)}</div><p>${esc(c.desc.description)}</p>
+      <div class="meta"><span class="tagc${c.desc.category === 'equipment' ? ' noise' : ''}">${esc(c.desc.categoryName)}</span></div>` : ''}
+      ${url ? `<img class="snap" src="${url}" alt="До и после" title="Увеличить">` : ''}</div>`;
+    const img = $('dAi').querySelector('img');
+    if (img) img.onclick = () => { $('lightbox').querySelector('img').src = url; $('lightbox').style.display = 'grid'; };
+  } else $('dAi').innerHTML = '';
+  flyToBox(changeBoxWorld(c, 6));
+}
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pickAt(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  // In split view only the pieces of the half under the cursor are pickable.
+  const half = state.view === 'split' ? (e.clientX < state.split * innerWidth ? 'old' : 'new') : null;
+  const cand = pieces.flatMap((p) => [...p.meshes, ...(p.prism?.visible ? prismMeshes(p) : [])])
+    .filter((m) => m.visible && (!half || m.userData.side === half || m.userData.side === 'both'));
+  return ray.intersectObjects(cand, false)[0]?.object.userData.change || null;
+}
+let down = null;
+canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const c = pickAt(e); if (c) select(c);
+});
+let lastMove = 0;
+canvas.addEventListener('pointermove', (e) => {
+  if (e.buttons || performance.now() - lastMove < 60) return;
+  lastMove = performance.now();
+  const c = pickAt(e);
+  canvas.style.cursor = c ? 'pointer' : '';
+  if (c !== hovered) setHover(c);
+});
+
+// ---------- camera ----------
+let fly = null;
+function flyTo(p1, t1) { fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1, t1 }; }
+function flyToBox(box) {
+  const c = box.getCenter(new THREE.Vector3());
+  const r = Math.max(box.getSize(new THREE.Vector3()).length() * 0.9, 25);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  dir.y = Math.max(dir.y, 0.6); dir.normalize();
+  flyTo(c.clone().addScaledVector(dir, r), c);
+}
+function flyToZone(id) {
+  const z = MAN.zones.find((q) => q.id === id), b = new THREE.Box3();
+  for (const [x, y] of z.polygon) b.expandByPoint(new THREE.Vector3(x, y, 136)).expandByPoint(new THREE.Vector3(x, y, 150));
+  inner.updateMatrixWorld(true);
+  flyToBox(b.applyMatrix4(inner.matrixWorld));
+}
+const HOME = { p: new THREE.Vector3(-40, 230, 250), t: new THREE.Vector3(0, 0, 0) };
+function zoom(k) { const t = controls.target, p = camera.position.clone().sub(t).multiplyScalar(k).add(t); flyTo(p, t.clone()); }
+$('zoomIn').onclick = () => zoom(0.7);
+$('zoomOut').onclick = () => zoom(1.4);
+$('resetCam').onclick = () => flyTo(HOME.p.clone(), HOME.t.clone());
+$('topView').onclick = () => flyTo(new THREE.Vector3(0, 380, 1), new THREE.Vector3(0, 0, 0));
+
+let sweep = null;
+const zoneWorld = new THREE.Box3();
+for (const z of MAN.zones) for (const [x, y] of z.polygon) zoneWorld.expandByPoint(new THREE.Vector3(x - centre.x, 0, -(y - centre.y)));
+function startSweep() { sweep = { t: 0, from: zoneWorld.min.x - 20, to: zoneWorld.max.x + 20 }; }
+
+camera.position.copy(HOME.p);
+controls.target.copy(HOME.t);
+
+// ---------- render loop ----------
+const clock = new THREE.Clock();
+function renderSplit() {
+  // Left of the divider: the "Было" survey with its own pieces; right: "Стало".
+  const [w, h] = size();
+  const x = Math.round(state.split * w);
+  renderer.setScissorTest(true);
+  for (const [side, x0, x1] of [['old', 0, x], ['new', x, w]]) {
+    if (x1 <= x0) continue;
+    cur.old.group.visible = side === 'old';
+    cur.neu.group.visible = side === 'new';
+    for (const p of pieces) for (const m of p.meshes) m.visible = rawVisible(p) && m.userData.side === side;
+    renderer.setScissor(x0, 0, x1 - x0, h);
+    renderer.render(scene, camera);
+  }
+  renderer.setScissorTest(false);
+  cur.old.group.visible = cur.neu.group.visible = true;
+  for (const p of pieces) for (const m of p.meshes) m.visible = rawVisible(p);
+}
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  shared.uTime.value += dt;
+  if (sweep) {
+    sweep.t = Math.min(sweep.t + dt / 2.2, 1);
+    shared.uSweep.value = sweep.from + (sweep.to - sweep.from) * (1 - Math.pow(1 - sweep.t, 2));
+    if (sweep.t >= 1) { shared.uSweep.value = 1e4; sweep = null; }
+  }
+  shared.uDim.value += (dimTarget - shared.uDim.value) * Math.min(dt * 4, 1);
+  if (fly) {
+    fly.t = Math.min(fly.t + dt / 1.1, 1);
+    const e = fly.t < 0.5 ? 2 * fly.t * fly.t : 1 - Math.pow(-2 * fly.t + 2, 2) / 2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    controls.target.lerpVectors(fly.t0, fly.t1, e);
+    if (fly.t >= 1) fly = null;
+  }
+  controls.update();
+  if (cur && state.view === 'split') renderSplit();
+  else composer.render();
+});
+addEventListener('resize', () => {
+  const [w, h] = size();
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  placeDivider();
+});
+window.__dbg = { get pieces() { return pieces; }, surveys, camera, controls, THREE, renderer, state };
+
+await showPair(MAN.defaultPair ?? MAN.pairs.length - 1);
+</script>
+<!--DATA-->
+</body>
+</html>

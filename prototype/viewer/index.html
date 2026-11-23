@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что изменилось — прототип</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: rgba(16,18,22,.86); --line: rgba(255,255,255,.08);
+    --text: #e8eaed; --muted: #8b9098;
+    --added: #2ee37f; --removed: #ff4d5e; --modified: #ffb020; --equipment: #8fa6c4; --accent: #4da3ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    backdrop-filter: blur(10px); }
+  #side { top: 16px; left: 16px; bottom: 16px; width: 340px; display: flex; flex-direction: column; }
+  #side header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  #side h1 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 999px;
+    padding: 4px 10px; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip.off { opacity: .35; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  select, .btn { background: #1a1d22; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 8px; font: inherit; }
+  .btn { cursor: pointer; }
+  .btn.on { border-color: var(--accent); color: #fff; background: #17324f; }
+  label.tg { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+  #list { overflow: auto; flex: 1; padding: 6px; }
+  .item { padding: 9px 10px; border-radius: 8px; cursor: pointer; display: grid;
+    grid-template-columns: 10px 1fr auto; gap: 2px 10px; align-items: center; }
+  .item:hover { background: rgba(255,255,255,.05); }
+  .item.sel { background: rgba(77,163,255,.14); outline: 1px solid rgba(77,163,255,.5); }
+  .item .bar { grid-row: span 2; width: 4px; height: 100%; border-radius: 2px; }
+  .item .t { font-weight: 500; }
+  .item .m { color: var(--muted); font-size: 12px; grid-column: 2 / 4; }
+  .item .a { font-variant-numeric: tabular-nums; font-size: 12px; }
+  #detail { right: 16px; bottom: 16px; width: 300px; padding: 14px 16px; display: none; }
+  #detail h2 { font-size: 14px; margin: 0 0 6px; }
+  #detail .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; color: var(--muted); }
+  #detail .kv b { color: var(--text); font-weight: 500; text-align: right; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 12px; }
+  .seg button { background: transparent; color: var(--muted); border: 0; padding: 6px 14px; font: inherit; cursor: pointer; }
+  .seg button.on { background: #1f2a36; color: #fff; }
+  #top { top: 16px; right: 16px; padding: 6px; display: flex; gap: 6px; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 10; }
+  #loading .box { width: 360px; }
+  #loading .track { height: 4px; background: #1c2027; border-radius: 2px; overflow: hidden; margin-top: 10px; }
+  #loading .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #hint { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 12px; }
+  @media (max-width: 700px) {
+    #side { width: auto; right: 16px; top: auto; height: 45%; }
+    #detail { left: 16px; right: 16px; width: auto; bottom: calc(45% + 24px); }
+    #top { top: 10px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top" class="panel">
+  <button class="btn on" id="modeBtn">Что изменилось</button>
+  <button class="btn" id="replayBtn" title="Повторить подсветку">Подсветить снова</button>
+</div>
+
+<aside id="side" class="panel">
+  <header>
+    <h1>Что изменилось</h1>
+    <div class="sub" id="dates"></div>
+    <div class="chips" id="kinds"></div>
+    <div class="row">
+      <select id="zoneSel"><option value="">Все зоны</option></select>
+      <label class="tg"><input type="checkbox" id="dimChk" checked> приглушить остальное</label>
+    </div>
+    <div class="row">
+      <span class="sub">Мин. площадь</span>
+      <input type="range" id="minArea" min="0" max="100" step="1" value="8" style="flex:1">
+      <span class="sub" id="minAreaV">8 м²</span>
+    </div>
+  </header>
+  <div id="list"></div>
+</aside>
+
+<div id="detail" class="panel">
+  <h2 id="dTitle"></h2>
+  <div class="kv" id="dKv"></div>
+  <div class="seg" id="ba">
+    <button data-v="before">Было <span id="dOld"></span></button>
+    <button data-v="after" class="on">Стало <span id="dNew"></span></button>
+  </div>
+</div>
+
+<div id="hint">ЛКМ — вращать · ПКМ — сдвиг · колесо — масштаб · клик по изменению — подробнее</div>
+
+<div id="loading"><div class="box">
+  <div id="loadText">Загрузка…</div>
+  <div class="track"><div class="fill" id="loadFill"></div></div>
+  <div class="sub" id="loadSub" style="margin-top:8px"></div>
+</div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const DATA_URL = new URLSearchParams(location.search).get('data') || 'changes_04_07.json';
+const KIND = {
+  added:    { label: 'Добавлено', color: new THREE.Color('#2ee37f'), css: 'var(--added)' },
+  removed:  { label: 'Убрано',    color: new THREE.Color('#ff4d5e'), css: 'var(--removed)' },
+  modified: { label: 'Изменено',  color: new THREE.Color('#ffb020'), css: 'var(--modified)' },
+  // Machinery, vehicles, temporary materials: filtered out by default, shown only to check the filter.
+  equipment: { label: 'Техника', color: new THREE.Color('#8fa6c4'), css: 'var(--equipment)' },
+};
+const $ = (id) => document.getElementById(id);
+const fmtDate = (d) => d.split('-').reverse().slice(0, 2).join('.');
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.localClippingEnabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0b0d10');
+// No logarithmic depth: it disables polygonOffset, which keeps highlighted pieces above the base mesh.
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 4000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.48;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const outline = new OutlinePass(new THREE.Vector2(innerWidth, innerHeight), scene, camera);
+outline.edgeStrength = 4; outline.edgeGlow = 0.6; outline.edgeThickness = 1.5;
+outline.visibleEdgeColor.set('#ffffff'); outline.hiddenEdgeColor.set('#6b7a8c');
+composer.addPass(outline);
+composer.addPass(new OutputPass());
+
+// Agisoft exports Z-up; three.js is Y-up. inner = survey coords re-centred, outer = rotation.
+const outer = new THREE.Group(); outer.rotation.x = -Math.PI / 2; scene.add(outer);
+const inner = new THREE.Group(); outer.add(inner);
+
+// ---------- shaders ----------
+const shared = { uTime: { value: 0 }, uSweep: { value: 1e4 }, uDim: { value: 0.55 } };
+
+function patchBase(mat) {
+  // Background model: optional desaturation so highlighted changes read first. Fully opaque.
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uDim = shared.uDim;
+    s.fragmentShader = 'uniform float uDim;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      float l = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(l) * 0.72, uDim);`);
+  };
+  mat.customProgramCacheKey = () => 'base';
+}
+
+function makePieceMaterial(src, kind, ghost) {
+  const m = src.clone();
+  const u = {
+    uTint: { value: KIND[kind].color.clone() },
+    uHover: { value: 0 },
+    uGhost: { value: ghost ? 1 : 0 },
+    uVisible: { value: 1 },
+  };
+  m.userData.u = u;
+  if (ghost) { m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; }
+  m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u, { uTime: shared.uTime, uSweep: shared.uSweep });
+    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = `varying vec3 vW; uniform vec3 uTint; uniform float uTime, uSweep, uHover, uGhost, uVisible;\n`
+      + s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      // Sweep: a band of light runs across the site; pieces it has passed stay tinted.
+      float d = vW.x - uSweep;
+      float wave = exp(-d * d / 60.0);
+      float passed = 1.0 - smoothstep(-2.0, 2.0, d);
+      float pulse = 0.5 + 0.5 * sin(uTime * 5.0);
+      vec3 c = gl_FragColor.rgb;
+      if (uGhost > 0.5) {
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        c = mix(vec3(l), uTint, 0.55);
+        gl_FragColor.a = (0.62 + 0.2 * uHover * pulse) * passed + wave * 0.9;
+      } else {
+        c = mix(c, uTint, 0.35 * passed);
+      }
+      float glow = wave * 1.25 + passed * 0.16 + uHover * (0.28 + 0.22 * pulse);
+      gl_FragColor.rgb = c + uTint * glow;
+      gl_FragColor.a *= uVisible;
+      if (gl_FragColor.a < 0.01) discard;`);
+  };
+  m.customProgramCacheKey = () => 'piece' + (ghost ? 'g' : '');
+  return m;
+}
+
+// ---------- loading ----------
+const draco = new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/libs/draco/gltf/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+const progress = { old: 0, new: 0 };
+function setProgress() {
+  const p = (progress.old + progress.new) / 2;
+  $('loadFill').style.width = (p * 100).toFixed(1) + '%';
+  $('loadSub').textContent = `модель «стало» ${(progress.new * 100) | 0}% · модель «было» ${(progress.old * 100) | 0}%`;
+}
+const loadGlb = (url, key) => new Promise((res, rej) => loader.load(url, res, (e) => {
+  if (e.total) { progress[key] = e.loaded / e.total; setProgress(); }
+}, rej));
+
+const data = await (await fetch(DATA_URL)).json();
+const nReal = data.changes.filter((c) => c.kind !== 'equipment').length;
+$('dates').textContent = `${fmtDate(data.old.date)}.2026 → ${fmtDate(data.new.date)}.2026 · ${nReal} изменений в зонах`;
+$('dOld').textContent = fmtDate(data.old.date);
+$('dNew').textContent = fmtDate(data.new.date);
+$('loadText').textContent = 'Загрузка моделей съёмок…';
+const [gOld, gNew] = await Promise.all([loadGlb(data.old.model, 'old'), loadGlb(data.new.model, 'new')]);
+$('loadText').textContent = 'Подготовка изменений…';
+
+const meshesByNode = (gltf) => {
+  const map = {};
+  gltf.scene.traverse((o) => { if (o.isMesh) map[o.parent && !o.parent.isScene && o.name.startsWith('mesh_') ? o.parent.name : o.name] = o; });
+  return map;
+};
+const M = { old: meshesByNode(gOld), new: meshesByNode(gNew) };
+
+// Verify that triangle order in three.js matches the analysis (same Draco decode).
+for (const side of ['old', 'new']) {
+  const ck = data.check[side], mesh = M[side][ck.node];
+  const g = mesh?.geometry, i0 = g?.index.array, p = g?.attributes.position;
+  const ok = g && g.index.count / 3 === ck.tris &&
+    [0, 1, 2].every((k) => [p.getX(i0[k]), p.getY(i0[k]), p.getZ(i0[k])].every((v, j) => Math.abs(v - ck.firstTri[k][j]) < 0.01));
+  if (!ok) console.warn('triangle order check failed for', side, ck.node);
+}
+
+// Re-centre on the zones.
+const zb = new THREE.Box3();
+for (const z of data.zones) for (const [x, y] of z.polygon) zb.expandByPoint(new THREE.Vector3(x, y, 0));
+const centre = zb.getCenter(new THREE.Vector3());
+centre.z = 136;
+inner.position.copy(centre).multiplyScalar(-1);
+
+gNew.scene.traverse((o) => { if (o.isMesh) patchBase(o.material); });
+gOld.scene.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); });
+inner.add(gNew.scene);
+inner.add(gOld.scene);
+gOld.scene.visible = false;
+
+// ---------- build pieces from triangle lists ----------
+const pieces = []; // { change, meshes[] }
+for (const ch of data.changes) {
+  const meshes = [];
+  for (const part of ch.parts) {
+    const src = M[part.side][part.node];
+    if (!src) { console.warn('missing node', part.node); continue; }
+    const srcIdx = src.geometry.index.array;
+    const idx = new Uint32Array(part.tris.length * 3);
+    part.tris.forEach((t, k) => { idx[k * 3] = srcIdx[t * 3]; idx[k * 3 + 1] = srcIdx[t * 3 + 1]; idx[k * 3 + 2] = srcIdx[t * 3 + 2]; });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', src.geometry.attributes.position);
+    g.setAttribute('uv', src.geometry.attributes.uv);
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    // Removed parts are ghosts from the old survey; added parts come from the new one.
+    const ghost = part.side === 'old';
+    const kind = ch.kind === 'modified' || ch.kind === 'equipment' ? ch.kind : (ghost ? 'removed' : 'added');
+    const mesh = new THREE.Mesh(g, makePieceMaterial(src.material, kind, ghost));
+    mesh.renderOrder = ghost ? 3 : 2;
+    mesh.userData.change = ch;
+    inner.add(mesh);
+    meshes.push(mesh);
+  }
+  pieces.push({ change: ch, meshes });
+}
+
+// ---------- UI ----------
+const state = { kinds: { added: true, removed: true, modified: true, equipment: false }, zone: '', minArea: 8, mode: true, selected: null, before: false };
+const counts = { added: 0, removed: 0, modified: 0, equipment: 0 };
+data.changes.forEach((c) => counts[c.kind]++);
+for (const k of Object.keys(KIND)) {
+  const b = document.createElement('button');
+  b.className = 'chip' + (state.kinds[k] ? '' : ' off');
+  if (k === 'equipment') b.title = 'Машины, краны, прицепы, материалы — отфильтрованы как временные. Включите, чтобы проверить фильтр.';
+  b.innerHTML = `<span class="dot" style="background:${KIND[k].css}"></span>${KIND[k].label} <span class="sub">${counts[k]}</span>`;
+  b.onclick = () => { state.kinds[k] = !state.kinds[k]; b.classList.toggle('off', !state.kinds[k]); applyFilters(); };
+  $('kinds').appendChild(b);
+}
+for (const z of data.zones) $('zoneSel').insertAdjacentHTML('beforeend', `<option value="${z.id}">${z.name}</option>`);
+$('zoneSel').onchange = (e) => { state.zone = e.target.value; applyFilters(); if (state.zone) flyToZone(state.zone); };
+$('dimChk').onchange = (e) => { dimTarget = e.target.checked ? 0.55 : 0; };
+$('minArea').oninput = (e) => { state.minArea = +e.target.value; $('minAreaV').textContent = `${state.minArea} м²`; applyFilters(); };
+$('modeBtn').onclick = () => { state.mode = !state.mode; $('modeBtn').classList.toggle('on', state.mode); applyFilters(); dimTarget = state.mode && $('dimChk').checked ? 0.55 : 0; if (state.mode) startSweep(); };
+$('replayBtn').onclick = () => startSweep();
+$('ba').onclick = (e) => { const v = e.target.closest('button')?.dataset.v; if (v) setBefore(v === 'before'); };
+
+const areaOf = (c) => c.areaAdded + c.areaRemoved;
+const visibleChange = (c) => state.mode && state.kinds[c.kind] && (!state.zone || c.zone === state.zone) && areaOf(c) >= state.minArea;
+
+function applyFilters() {
+  for (const p of pieces) for (const m of p.meshes) m.visible = visibleChange(p.change) && !(state.before && p.change === state.selected);
+  renderList();
+}
+
+function renderList() {
+  const list = $('list');
+  list.innerHTML = '';
+  const items = data.changes.filter(visibleChange);
+  if (!items.length) { list.innerHTML = '<div class="sub" style="padding:12px">Нет изменений по выбранным фильтрам</div>'; return; }
+  for (const c of items) {
+    const el = document.createElement('div');
+    el.className = 'item' + (state.selected === c ? ' sel' : '');
+    const a = [c.areaAdded ? `+${c.areaAdded} м²` : '', c.areaRemoved ? `−${c.areaRemoved} м²` : ''].filter(Boolean).join(' / ');
+    el.innerHTML = `<span class="bar" style="background:${KIND[c.kind].css}"></span>
+      <span class="t">${KIND[c.kind].label} #${c.id}</span><span class="a">${a}</span>
+      <span class="m">${c.zoneName} · перепад ${c.shift} м · по высоте ${c.height} м</span>`;
+    el.onclick = () => select(c);
+    el.onmouseenter = () => setHover(c);
+    el.onmouseleave = () => setHover(null);
+    list.appendChild(el);
+  }
+}
+
+// ---------- selection, hover, before/after ----------
+let hovered = null;
+function setHover(c) {
+  hovered = c;
+  for (const p of pieces) for (const m of p.meshes) m.material.userData.u.uHover.value = (p.change === c || p.change === state.selected) ? 1 : 0;
+  outline.selectedObjects = pieces.filter((p) => p.change === c || p.change === state.selected).flatMap((p) => p.meshes);
+}
+
+function changeBoxWorld(c, pad = 2) {
+  const b = new THREE.Box3(new THREE.Vector3(...c.bbox[0]).subScalar(pad), new THREE.Vector3(...c.bbox[1]).addScalar(pad));
+  inner.updateMatrixWorld(true);
+  return b.applyMatrix4(inner.matrixWorld);
+}
+
+function select(c) {
+  if (state.before) setBefore(false);
+  state.selected = c;
+  setHover(c);
+  renderList();
+  $('detail').style.display = 'block';
+  $('dTitle').innerHTML = `<span style="color:${KIND[c.kind].css}">●</span> ${KIND[c.kind].label} #${c.id}`;
+  const rows = [['Зона', c.zoneName]];
+  if (c.areaAdded) rows.push(['Появилось', `${c.areaAdded} м²`]);
+  if (c.areaRemoved) rows.push(['Исчезло', `${c.areaRemoved} м²`]);
+  rows.push(['Перепад (медиана)', `${c.shift} м`], ['Размер по высоте', `${c.height} м`]);
+  $('dKv').innerHTML = rows.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+  flyToBox(changeBoxWorld(c, 6));
+}
+
+function boxPlanes(box, inward) {
+  const s = inward ? 1 : -1;
+  return [
+    new THREE.Plane(new THREE.Vector3(s, 0, 0), -s * box.min.x), new THREE.Plane(new THREE.Vector3(-s, 0, 0), s * box.max.x),
+    new THREE.Plane(new THREE.Vector3(0, s, 0), -s * box.min.y), new THREE.Plane(new THREE.Vector3(0, -s, 0), s * box.max.y),
+    new THREE.Plane(new THREE.Vector3(0, 0, s), -s * box.min.z), new THREE.Plane(new THREE.Vector3(0, 0, -s), s * box.max.z),
+  ];
+}
+
+// "Было" shows the old survey only inside the change's box; the rest of the scene stays as is.
+function setBefore(on) {
+  state.before = on && !!state.selected;
+  [...$('ba').children].forEach((b) => b.classList.toggle('on', (b.dataset.v === 'before') === state.before));
+  const box = state.selected ? changeBoxWorld(state.selected, 3) : null;
+  gOld.scene.visible = state.before;
+  gNew.scene.traverse((o) => { if (o.isMesh) {
+    o.material.clippingPlanes = state.before ? boxPlanes(box, false) : null;
+    o.material.clipIntersection = state.before; o.material.needsUpdate = true; } });
+  if (state.before) gOld.scene.traverse((o) => { if (o.isMesh) {
+    o.material.clippingPlanes = boxPlanes(box, true); o.material.clipIntersection = false; o.material.needsUpdate = true; } });
+  applyFilters();
+}
+
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function pick(e) {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(pieces.flatMap((p) => p.meshes).filter((m) => m.visible), false)[0];
+  return hit?.object.userData.change || null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const c = pick(e);
+  if (c) select(c);
+});
+let lastMove = 0;
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.buttons || performance.now() - lastMove < 60) return;
+  lastMove = performance.now();
+  const c = pick(e);
+  renderer.domElement.style.cursor = c ? 'pointer' : '';
+  if (c !== hovered) setHover(c);
+});
+
+// ---------- camera ----------
+let fly = null;
+function flyToBox(box) {
+  const c = box.getCenter(new THREE.Vector3());
+  const r = Math.max(box.getSize(new THREE.Vector3()).length() * 0.9, 25);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  dir.y = Math.max(dir.y, 0.6); dir.normalize();
+  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: c.clone().addScaledVector(dir, r), t1: c };
+}
+function flyToZone(id) {
+  const z = data.zones.find((q) => q.id === id), b = new THREE.Box3();
+  for (const [x, y] of z.polygon) b.expandByPoint(new THREE.Vector3(x, y, 136)).expandByPoint(new THREE.Vector3(x, y, 150));
+  inner.updateMatrixWorld(true);
+  flyToBox(b.applyMatrix4(inner.matrixWorld));
+}
+
+// ---------- intro sweep ----------
+let sweep = null;
+const zoneWorld = new THREE.Box3();
+for (const z of data.zones) for (const [x, y] of z.polygon) zoneWorld.expandByPoint(new THREE.Vector3(x - centre.x, 0, -(y - centre.y)));
+function startSweep() { sweep = { t: 0, from: zoneWorld.min.x - 20, to: zoneWorld.max.x + 20 }; }
+let dimTarget = 0.55;
+
+window.__dbg = { pieces, gNew, gOld, shared, renderer, camera, controls, THREE };
+camera.position.set(-40, 210, 260);
+controls.target.set(0, 0, 0);
+applyFilters();
+startSweep();
+$('loading').remove();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  shared.uTime.value += dt;
+  if (sweep) {
+    sweep.t = Math.min(sweep.t + dt / 2.2, 1);
+    const e = 1 - Math.pow(1 - sweep.t, 2);
+    shared.uSweep.value = sweep.from + (sweep.to - sweep.from) * e;
+    if (sweep.t >= 1) { shared.uSweep.value = 1e4; sweep = null; }
+  }
+  shared.uDim.value += (dimTarget - shared.uDim.value) * Math.min(dt * 4, 1);
+  if (fly) {
+    fly.t = Math.min(fly.t + dt / 1.1, 1);
+    const e = fly.t < 0.5 ? 2 * fly.t * fly.t : 1 - Math.pow(-2 * fly.t + 2, 2) / 2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    controls.target.lerpVectors(fly.t0, fly.t1, e);
+    if (fly.t >= 1) fly = null;
+  }
+  controls.update();
+  composer.render();
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
