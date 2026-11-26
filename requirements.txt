@@ -1,0 +1,18 @@
+# Python 3.12 — конвейер ЦОД Экибастуз (prototype/tools).
+# Версии на старой машине не записывались, ставятся последние.
+#
+# Windows + NVIDIA (RTX 50xx): torch и torchvision ставить ПЕРВЫМИ из индекса CUDA 12.8,
+# иначе pip поставит сборку без видеокарты:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# затем:
+#   pip install -r requirements.txt
+#
+# Node (для prototype/tools/dump.mjs): cd prototype/tools && npm install
+
+numpy
+scipy
+pillow
+shapely
+warp-lang
+torch
+torchvision
